@@ -1,50 +1,142 @@
-# Welcome to your Expo app 👋
+# Todo App with Switchable State Management
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native todo app built with Expo that demonstrates switching between Redux and Zustand state management backends at runtime.
 
-## Get started
+## Features
 
-1. Install dependencies
+- ✅ Complete Todo list with add/remove/clear functionality
+- 🔄 Switch between Redux and Zustand backends
+- 💾 Persistent storage with AsyncStorage
+- 🎨 Modern UI with React Native Paper
+- 🌗 Dark mode support
+- 📱 Cross-platform (iOS, Android, Web)
 
-   ```bash
-   npm install
-   ```
+## Tech Stack
 
-2. Start the app
+- **React Native** with Expo
+- **Expo Router** for navigation
+- **React Native Paper** for UI components
+- **Redux Toolkit** with Redux Persist
+- **Zustand** with persistence middleware
+- **TypeScript** for type safety
 
-   ```bash
-   npx expo start
-   ```
+## State Management
 
-In the output, you'll find options to open the app in a
+This app showcases two popular state management solutions:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Redux
+- Full-featured state management with Redux Toolkit
+- Persistent storage via Redux Persist
+- Located in `hooks/db_redux.ts` and `constants/taskSlice.ts`
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Zustand
+- Lightweight alternative with simple API
+- Built-in persistence middleware
+- Located in `hooks/db_zustand.ts`
 
-## Get a fresh project
+The app uses a unified interface (`hooks/useTaskStore.ts`) that abstracts both backends, allowing seamless switching without changing component code.
 
-When you're ready, run:
+## Installation
 
 ```bash
-npm run reset-project
+# Install dependencies
+pnpm install
+
+# Configure backend (optional)
+cp .env.example .env
+# Edit .env and set EXPO_PUBLIC_STORE_BACKEND to 'redux' or 'zustand'
+
+# Start the development server
+pnpm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+In the output, you'll find options to open the app:
+- Press `a` for [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
+- Press `i` for [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
+- Press `w` for Web browser
+- Scan QR code with [Expo Go](https://expo.dev/go)
+
+## Web Support
+
+The app runs on web with some considerations:
+
+### First Launch
+- The web version may show a loading indicator briefly while Redux Persist rehydrates from localStorage
+- Material Icons are loaded from Google Fonts CDN
+- All features work the same as mobile
+- Backend switching on web uses `window.location.reload()` instead of expo-updates
+
+### Key Web Optimizations
+- **Conditional Imports**: `expo-updates` only loads on native platforms
+- **Browser Reload**: Uses native `window.location.reload()` for backend switching
+- **Material Icons**: Loaded from CDN for proper icon rendering
+- **Metro Bundler**: Configured for optimal web compatibility
+
+### Troubleshooting Web Issues
+If you see a blank screen or errors on web:
+
+1. **Clear Cache & Restart**
+   ```bash
+   cd /home/tunafysh/Desktop/todo
+   pnpm start --clear
+   # Then press 'w' for web
+   ```
+
+2. **Check Browser Console** (F12)
+   - Look for errors in the Console tab
+   - Should see: "🌐 Running on Web" and "✅ App mounted successfully"
+
+3. **Hard Refresh Browser**
+   - Press `Ctrl+Shift+R` (Windows/Linux) or `Cmd+Shift+R` (Mac)
+   - Clears cached JavaScript bundles
+
+4. **Clear Browser Storage**
+   - Open DevTools → Application → Local Storage
+   - Delete all items for localhost:8081
+   - Refresh page
+
+The web version uses the same codebase as mobile with React Native Web.
+
+## Usage
+
+1. **Add Tasks**: Type in the text input and press the + button or Enter
+2. **Delete Tasks**: Click the trash icon next to any task
+3. **Clear All**: Use the "Clear All" button to remove all tasks
+4. **Switch Backend**: Edit `.env` file and change `EXPO_PUBLIC_STORE_BACKEND` to `redux` or `zustand`, then restart with `pnpm start --clear`
+
+## Project Structure
+
+```
+├── app/
+│   ├── (tabs)/
+│   │   ├── index.tsx        # Main todo screen
+│   │   └── explore.tsx      # Settings screen
+│   └── _layout.tsx          # Root layout with providers
+├── hooks/
+│   ├── db_redux.ts          # Redux store configuration
+│   ├── db_zustand.ts        # Zustand store configuration
+│   ├── useTaskStore.ts      # Unified store interface
+│   └── storeConfig.ts       # Backend preference storage
+└── constants/
+    └── taskSlice.ts         # Redux slice for tasks
+```
+
+## How It Works
+
+1. **Backend Selection**: The backend is configured via the `EXPO_PUBLIC_STORE_BACKEND` environment variable in `.env`
+2. **Unified Interface**: `useTaskStore` hook provides the same API regardless of backend
+3. **Runtime Switching**: Change the env variable and restart the dev server with `--clear` flag
+4. **Data Persistence**: Both backends persist data independently, so switching won't lose data
 
 ## Learn more
 
 To learn more about developing your project with Expo, look at the following resources:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- [Expo documentation](https://docs.expo.dev/)
+- [React Native Paper](https://callstack.github.io/react-native-paper/)
+- [Redux Toolkit](https://redux-toolkit.js.org/)
+- [Zustand](https://github.com/pmndrs/zustand)
 
-## Join the community
+## License
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+MIT

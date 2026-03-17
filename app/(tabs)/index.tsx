@@ -1,98 +1,162 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React, { useState } from 'react';
+import { StyleSheet, View, FlatList, KeyboardAvoidingView, Platform } from 'react-native';
+import {
+  Appbar,
+  TextInput,
+  Button,
+  Card,
+  IconButton,
+  Text,
+  Chip,
+  Divider,
+} from 'react-native-paper';
+import { useTaskStore } from '@/hooks/useTaskStore';
+import { useWebDebug } from '@/hooks/useWebDebug';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  useWebDebug();
+  const [newTask, setNewTask] = useState('');
+  const { tasks, addTask, removeTask, clearTasks, backend } = useTaskStore();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const handleAddTask = () => {
+    if (newTask.trim()) {
+      addTask(newTask.trim());
+      setNewTask('');
+    }
+  };
+
+  const handleRemoveTask = (task: string) => {
+    removeTask(task);
+  };
+
+  return (
+    <View style={styles.container}>
+      <Appbar.Header>
+        <Appbar.Content title="My Tasks" />
+        <Chip icon="database" compact style={styles.chip}>
+          {backend.toUpperCase()}
+        </Chip>
+      </Appbar.Header>
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.content}
+        keyboardVerticalOffset={100}>
+        <View style={styles.inputContainer}>
+          <TextInput
+            label="New Task"
+            value={newTask}
+            onChangeText={setNewTask}
+            mode="outlined"
+            style={styles.input}
+            onSubmitEditing={handleAddTask}
+            right={
+              <TextInput.Icon
+                icon="plus-circle"
+                onPress={handleAddTask}
+                disabled={!newTask.trim()}
+              />
+            }
+          />
+        </View>
+
+        <View style={styles.headerRow}>
+          <Text variant="titleMedium" style={styles.tasksHeader}>
+            Tasks ({tasks.length})
+          </Text>
+          {tasks.length > 0 && (
+            <Button mode="text" onPress={clearTasks} compact>
+              Clear All
+            </Button>
+          )}
+        </View>
+
+        <Divider />
+
+        {tasks.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Text variant="bodyLarge" style={styles.emptyText}>
+              No tasks yet! Add one above.
+            </Text>
+          </View>
+        ) : (
+          <FlatList
+            data={tasks}
+            keyExtractor={(item, index) => `${item}-${index}`}
+            renderItem={({ item }) => (
+              <Card style={styles.taskCard} mode="outlined">
+                <Card.Content style={styles.cardContent}>
+                  <Text variant="bodyLarge" style={styles.taskText}>
+                    {item}
+                  </Text>
+                  <IconButton
+                    icon="delete"
+                    size={20}
+                    onPress={() => handleRemoveTask(item)}
+                  />
+                </Card.Content>
+              </Card>
+            )}
+            contentContainerStyle={styles.listContent}
+          />
+        )}
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
   },
-  stepContainer: {
-    gap: 8,
+  content: {
+    flex: 1,
+  },
+  chip: {
+    marginRight: 8,
+  },
+  inputContainer: {
+    padding: 16,
+    paddingBottom: 8,
+  },
+  input: {
+    flex: 1,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  tasksHeader: {
+    fontWeight: 'bold',
+  },
+  listContent: {
+    padding: 16,
+    paddingTop: 8,
+  },
+  taskCard: {
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  cardContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  taskText: {
+    flex: 1,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 32,
+  },
+  emptyText: {
+    textAlign: 'center',
+    opacity: 0.5,
   },
 });
+

@@ -1,112 +1,110 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, View, ScrollView, Platform } from 'react-native';
+import {
+  Appbar,
+  List,
+  Text,
+  Card,
+  Chip,
+} from 'react-native-paper';
+import { getStoreBackend, StoreBackend } from '@/hooks/storeConfig';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+export default function SettingsScreen() {
+  const [currentBackend, setCurrentBackend] = useState<StoreBackend>('redux');
 
-export default function TabTwoScreen() {
+  useEffect(() => {
+    const backend = getStoreBackend();
+    setCurrentBackend(backend);
+  }, []);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      <Appbar.Header>
+        <Appbar.Content title="Settings" />
+      </Appbar.Header>
+
+      <ScrollView style={styles.content}>
+        <Card style={styles.card}>
+          <Card.Title title="State Management Backend" />
+          <Card.Content>
+            <Text variant="bodyMedium" style={styles.description}>
+              The backend is configured via environment variable (EXPO_PUBLIC_STORE_BACKEND).
+            </Text>
+            <View style={styles.chipContainer}>
+              <Text variant="bodyMedium">Current Backend: </Text>
+              <Chip 
+                mode="flat"
+                icon={currentBackend === 'redux' ? 'atom' : 'feather'}
+                style={styles.chip}>
+                {currentBackend.toUpperCase()}
+              </Chip>
+            </View>
+            <Text variant="bodySmall" style={styles.platformText}>
+              Platform: {Platform.OS.toUpperCase()}
+            </Text>
+          </Card.Content>
+        </Card>
+
+        <Card style={styles.card}>
+          <Card.Title title="How to Switch Backends" />
+          <Card.Content>
+            <List.Item
+              title="1. Stop the dev server"
+              left={(props) => <List.Icon {...props} icon="stop" />}
+            />
+            <List.Item
+              title="2. Edit .env file"
+              description="Set EXPO_PUBLIC_STORE_BACKEND to 'redux' or 'zustand'"
+              left={(props) => <List.Icon {...props} icon="file-edit" />}
+            />
+            <List.Item
+              title="3. Clear cache and restart"
+              description="pnpm start --clear"
+              left={(props) => <List.Icon {...props} icon="restart" />}
+            />
+          </Card.Content>
+        </Card>
+
+        <Card style={styles.card}>
+          <Card.Title title="About" />
+          <Card.Content>
+            <Text variant="bodyMedium">
+              This app demonstrates switching between Redux and Zustand state management libraries.
+              Both backends support persistence using AsyncStorage.
+            </Text>
+          </Card.Content>
+        </Card>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
   },
-  titleContainer: {
+  content: {
+    flex: 1,
+  },
+  card: {
+    margin: 16,
+    marginBottom: 8,
+  },
+  description: {
+    marginBottom: 12,
+    opacity: 0.7,
+  },
+  chipContainer: {
     flexDirection: 'row',
-    gap: 8,
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  chip: {
+    marginLeft: 8,
+  },
+  platformText: {
+    marginTop: 4,
+    opacity: 0.6,
   },
 });
+
